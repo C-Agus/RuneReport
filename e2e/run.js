@@ -199,6 +199,76 @@ function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
     check("saved: reopens the saved snapshot", reopened.name === "Abyssal whip" && reopened.hidden, reopened);
     check("saved: no JS errors", errors.length === 0, errors.slice());
 
+    // ---------- deleting saved reports ----------
+    // 12 copies of the saved report: page 1 shows "Saved 01".."Saved 10", page 2 "Saved 11", "Saved 12"
+    errors.length = 0;
+    dialogs.length = 0;
+    await page.goto(base + "saved_reports/index.html");
+    await page.evaluate(() => {
+        const real = JSON.parse(localStorage.getItem("savedReports"))[0];
+        const list = [];
+        for (let k = 1; k <= 12; k++) list.push(Object.assign({}, real, { id: 5000 + k, itemName: "Saved " + String(k).padStart(2, "0") }));
+        localStorage.setItem("savedReports", JSON.stringify(list));
+    });
+    await page.reload(); await settle();
+    await page.evaluate(() => { window.__notReloaded = true; });
+    const rowNames = () => page.$$eval("#report-list-id .report-box a", l => l.map(x => x.textContent));
+    const storedNames = () => page.evaluate(() => JSON.parse(localStorage.getItem("savedReports") || "[]").map(r => r.itemName));
+    const pageButtons = () => page.$$eval("#page-numbers button", b => b.map(x => x.textContent));
+    const firstLabel = await page.getAttribute("#report-list-id .report-box .report-delete-button", "aria-label");
+    check("delete: each row has a labelled Delete button", firstLabel === "Delete saved report: Saved 01"
+        && (await page.$$("#report-list-id .report-delete-button")).length === 10, firstLabel);
+
+    // cancel a delete
+    await page.click("[aria-label='Delete saved report: Saved 01']");
+    const asking = await page.$eval("#report-list-id .report-box", r => r.querySelector(".report-box-actions").innerText);
+    await page.click("[aria-label='Keep saved report: Saved 01']");
+    const afterCancel = await page.evaluate(() => {
+        const row = document.querySelector("#report-list-id .report-box");
+        return { date: !!row.querySelector(".report-box-date"), focused: document.activeElement.getAttribute("aria-label") };
+    });
+    check("delete: Cancel keeps the report", /Delete this report\?/.test(asking) && afterCancel.date
+        && afterCancel.focused === "Delete saved report: Saved 01" && (await storedNames()).length === 12, { asking, afterCancel });
+
+    // delete one report
+    await page.click("[aria-label='Delete saved report: Saved 02']");
+    await page.click("[aria-label='Confirm delete saved report: Saved 02']");
+    let rows = await rowNames();
+    let stored = await storedNames();
+    check("delete: removes one report without reloading", rows.length === 10 && !rows.includes("Saved 02") && rows[1] === "Saved 03"
+        && stored.length === 11 && !stored.includes("Saved 02") && await page.evaluate(() => window.__notReloaded === true), { rows, stored });
+
+    // delete the last report on page 2 -> back to page 1, page buttons update
+    await page.click("#page-numbers button:text-is('2')"); await page.waitForTimeout(200);
+    const page2 = await rowNames();
+    await page.click("[aria-label='Delete saved report: Saved 12']");
+    await page.click("[aria-label='Confirm delete saved report: Saved 12']");
+    rows = await rowNames();
+    stored = await storedNames();
+    const buttonsLeft = await pageButtons();
+    check("delete: last report on page 2 goes back to page 1", page2.length === 1 && page2[0] === "Saved 12"
+        && rows.length === 10 && rows[0] === "Saved 01" && stored.length === 10 && buttonsLeft.length === 0, { page2, rows, buttonsLeft });
+
+    // delete every report -> empty-state message
+    for (const name of await rowNames()) {
+        await page.click(`[aria-label='Delete saved report: ${name}']`);
+        await page.click(`[aria-label='Confirm delete saved report: ${name}']`);
+    }
+    const emptyText = await page.textContent("#report-list-id");
+    check("delete: last report shows the empty-state message", emptyText === "No saved reports yet"
+        && (await storedNames()).length === 0, emptyText);
+    check("delete: no pop-up dialogs", dialogs.length === 0, dialogs.slice());
+
+    // a deleted report's old link
+    await page.goto(base + "item_report/index.html?report=5002"); await settle();
+    const gone = await page.evaluate(() => {
+        const link = document.querySelector("#item-report a");
+        return { text: document.getElementById("item-report").innerText, href: link && link.href, saveHidden: document.getElementById("save-report-button").hidden };
+    });
+    check("delete: deleted report's link explains it no longer exists", /This saved report no longer exists/.test(gone.text)
+        && /saved_reports\/index\.html$/.test(gone.href || "") && gone.saveHidden, gone);
+    check("delete: no JS errors", errors.length === 0, errors.slice());
+
     await browser.close();
     if (srv) srv.close();
 

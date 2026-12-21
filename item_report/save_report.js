@@ -40,10 +40,14 @@ if (reportId)
     const report = savedReports.find(report => report.id === Number(reportId));
     //hides the save button so a saved report can't be saved twice
     saveReportButton.hidden = true;
-    //shows a message if the report no longer exists
-    if (!report) {
+    //shows a message if the report no longer exists (deleted, or saved in another browser)
+    if (!report)
+    {
         itemName.textContent = "Report not found";
-        itemReport.textContent = "";
+        document.title = "Report not found";
+        ReportOut.renderMessage(itemReport, "This saved report no longer exists",
+            ["It may have been deleted from Saved Reports."],
+            { href: "../saved_reports/index.html", text: "Back to Saved Reports" });
     }
     else
     {
