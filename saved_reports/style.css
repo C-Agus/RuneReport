@@ -33,7 +33,7 @@
 .report-box {
     font-size: 24px;
     width: 600px;
-    height: 80px;
+    min-height: 80px;
     border: 2px solid white;
     background-color: #2a1b0d;
     box-sizing: border-box;
@@ -41,13 +41,46 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 20px;
+    gap: 15px;
+    padding: 10px 20px;
 
     text-align: left;
 }
 
 .report-box a {
     color: white;
+    overflow-wrap: anywhere;
+}
+
+/* save date and Delete button, or "Delete this report?" with Delete / Cancel */
+.report-box-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.report-box-confirm {
+    color: white;
+    font-size: 20px;
+}
+
+.report-list:focus {
+    outline: none;
+}
+
+/* smaller version of the gold report button (style.css) for inside a row */
+.report-row-button {
+    border: none;
+    font-family: "Runescape Chat Font Regular", sans-serif;
+    font-size: 18px;
+    padding: 6px 10px;
+}
+
+/* drawn inside the button, because the pixel-corner clip-path hides anything outside it */
+.report-row-button:focus-visible {
+    outline: 2px solid #1e1308;
+    outline-offset: -6px;
 }
 
 .report-box-date

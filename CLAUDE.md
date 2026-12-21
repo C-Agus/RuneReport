@@ -31,7 +31,7 @@ individual_item/
 item_report/
   index.html / index.js              Reads settings from sessionStorage, runs the backtest, renders it
   save_report.js                     Save button; reopening a saved report (?report=<id>)
-saved_reports/                       Saved Reports list, newest first, 10 per page
+saved_reports/                       Saved Reports list, newest first, 10 per page, Delete with inline confirm
 components/
   navbar.js                          Builds the same navbar on every page, highlights the current page
   geTax.js                           geTax(sellPrice): classic global function
@@ -102,7 +102,8 @@ project non-commercial.
 - **localStorage `savedReports`:** a JSON array, newest first. Each entry is
   `{ id (Date.now()), itemId, itemName, icon, saveDate, result }`, where `result` is the full
   `BacktestResult`. Saved reports are re-rendered from `result`, so fresh and saved reports
-  look identical.
+  look identical. Deleting one on the Saved Reports page re-reads the list and writes it back
+  without that `id`; an old `?report=<id>` link then shows "This saved report no longer exists".
 
 ### Homepage panels
 
@@ -256,9 +257,9 @@ static server (for example VS Code Live Server, or `python3 -m http.server`) and
 
 A Playwright script that runs the real site in headless Chromium with every external
 request mocked: the prices API (35 fake items; 1001 is "Abyssal whip", 1002 "Shark"),
-the Chart.js CDN (served from a local copy) and wiki icons (404). It runs 26 checks across
-the homepage, browse, item page, report page and saved reports, including "no JS errors"
-on every page.
+the Chart.js CDN (served from a local copy) and wiki icons (404). It runs 34 checks across
+the homepage, browse, item page, report page and saved reports (including deleting them),
+with "no JS errors" on every page.
 
 One-time setup, from the `e2e/` folder:
 
@@ -278,7 +279,7 @@ node e2e/run.js . http    # serves the site from a tiny local server
 node e2e/run.js . file    # opens it from disk (file://)
 ```
 
-Both should print `26/26 passed`. The checks assert values that come from the mock data
+Both should print `34/34 passed`. The checks assert values that come from the mock data
 (e.g. "Abyssal whip", "127 gp", "+18 gp"); update them if you change the mock.
 
 ### Unit tests
@@ -292,11 +293,11 @@ backtest files with `require()`; inject a fake `fetch` rather than hitting the A
 
 Known issues: README is out of date; homepage and browse search match differently; Best
 Deals never refreshes; the Mini Report runs a full backtest on every homepage load;
-settings validation uses `alert()`; saved reports can't be renamed or deleted (and saving
+settings validation uses `alert()`; saved reports can't be renamed (and saving
 twice duplicates); the item chart is 24h only; tax-exempt items aren't handled; no unit
 tests or CI; no license; not deployed yet (GitHub Pages works as-is).
 
-Roadmap ideas: rename/delete saved reports; a time-window toggle on the item chart;
+Roadmap ideas: rename saved reports, bulk delete and undo; a time-window toggle on the item chart;
 compare strategies or items side by side; strategy presets and JSON import/export; more
 metrics (moving averages, days held, stop-loss, take-profit); parameter sweeps; modelling
 GE slots and multiple positions; patient-offer fills as an option; CSV export of trades and
