@@ -3,8 +3,8 @@
 //
 // Setup (once): npm i playwright, then `npm pack chart.js@4.6.1` and extract it next
 // to this file so package/dist/chart.umd.min.js exists (the CDN copy is served from it).
-// Edit executablePath below to point at your Chrome/Chromium, or remove it to use
-// Playwright's own browser (`npx playwright install chromium`).
+// Browser: Playwright's own Chromium by default (`npx playwright install chromium`).
+// To use another Chrome/Chromium, set CHROME_PATH to its executable.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
@@ -80,7 +80,7 @@ function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
     if (MODE === "http") { srv = await serve(); base = "http://localhost:" + srv.address().port + "/"; }
     else base = "file://" + SITE + "/";
 
-    const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+    const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ["--no-sandbox"] });
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await route(page);
