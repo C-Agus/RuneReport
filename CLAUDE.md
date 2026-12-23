@@ -17,7 +17,9 @@ history while enforcing the budget, the GE buy limit and the 2% GE tax.
   page, Generate Report, view the report, optionally Save, reopen it from Saved Reports.
 
 Credits: RuneReport started as a team capstone project,
-[7Limes/CEN4090L-Project](https://github.com/7Limes/CEN4090L-Project). This repo continues it.
+[7Limes/CEN4090L-Project](https://github.com/7Limes/CEN4090L-Project). This repo continues it from
+commit `9288141`, the state the team turned in. The README credits each member; keep those
+credits when editing it.
 
 ## Repo layout
 
@@ -46,7 +48,7 @@ report_out/
   chart.js                           Report price chart with buy/sell markers (Chart.js)
   render.js                          ReportOut.renderReport(result, container), ReportOut.renderMessage(...)
   report_out.css
-fonts/                               OsFont (third-party RuneScape chat effects) + RuneScape Chat Font
+fonts/                               OsFont (Paradoxis/OSRS-Font-Parser, MIT; keep its license file) + RuneScape Chat Font
 e2e/run.js                           Playwright browser smoke test with every external request mocked
 ```
 
@@ -291,7 +293,7 @@ backtest files with `require()`; inject a fake `fetch` rather than hitting the A
 
 ## Known gaps and roadmap
 
-Known issues: README is out of date; homepage and browse search match differently; Best
+Known issues: homepage and browse search match differently; Best
 Deals never refreshes; the Mini Report runs a full backtest on every homepage load;
 settings validation uses `alert()`; saved reports can't be renamed (and saving
 twice duplicates); the item chart is 24h only; tax-exempt items aren't handled; no unit
